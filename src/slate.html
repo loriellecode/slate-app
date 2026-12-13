@@ -911,6 +911,21 @@ html[data-bg] .mind-card h3 { color: #fff; }
 .mind-add { display: flex; gap: 8px; margin-top: 12px; }
 .mind-add input { flex: 1; min-width: 0; border: 0; border-radius: 999px; padding: 12px 16px; background: rgba(127,127,127,.14); color: inherit; font: inherit; font-size: 16px; }
 .mind-btn { border: 0; border-radius: 999px; padding: 13px 24px; background: var(--ink); color: var(--on-ink); font: inherit; font-size: 16px; cursor: pointer; align-self: flex-start; }
+.mind-body { max-width: 1100px; }
+.mind-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.mind-tile { background: var(--card); border-radius: 28px; padding: 16px 12px; min-height: 138px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; color: inherit; font: inherit; border: 0; cursor: pointer; transition: transform .2s ease; -webkit-tap-highlight-color: transparent; }
+.mind-tile:active { transform: scale(.96); }
+.mind-tile .mt-ic { width: 30px; height: 30px; display: grid; place-items: center; font-size: 26px; line-height: 1; margin-bottom: 4px; }
+.mind-tile .mt-ic svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mind-tile .mt-l { font-size: 15px; }
+.mind-tile .mt-v { font-size: 16px; font-weight: 600; }
+.mind-tile.due .mt-v { color: #ff9f0a; }
+html[data-bg] .mind-tile { -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.26), inset 0 1.5px 0 rgba(255,255,255,.4), 0 6px 16px var(--shadow); }
+.mind-sec { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 10px 4px 0; }
+html[data-bg] .mind-sec { color: #fff; }
+.mind-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; align-items: start; }
+.mind-cards .mind-card .mind-note { border-top: 0; padding: 0; }
+.mind-card .mc-sec { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .55; margin-bottom: 8px; }
 .mind-note { padding: 14px 0 16px; border-top: 1px solid rgba(127,127,127,.2); }
 .mind-card h3 + .mind-note { border-top: 0; padding-top: 4px; }
 .mind-chip { display: inline-block; font-size: 12px; letter-spacing: .04em; padding: 5px 11px; border-radius: 999px; background: rgba(127,127,127,.16); margin-bottom: 8px; }
@@ -1368,9 +1383,8 @@ html[data-bg] .mind-card h3 { color: #fff; }
 <div class="ideas-page" id="mindPage" aria-hidden="true">
   <div class="ip-head">
     <button type="button" class="back" id="mindBack">‹ Home</button>
-    <h2>Emotional, mental &amp; future check-in</h2>
+    <h2 id="mindTitle">Emotional, mental &amp; future check-in</h2>
   </div>
-  <div class="work-tabs"><div class="seg" id="mindTabs" role="tablist" aria-label="Check-in sections"><button type="button" role="tab" data-tab="in" aria-selected="true">Check in</button><button type="button" role="tab" data-tab="remember" aria-selected="false">Remember</button><button type="button" role="tab" data-tab="history" aria-selected="false">History</button></div></div>
   <div class="mind-body" id="mindBody"></div>
 </div>
 <div class="side-panel" id="accPage" aria-hidden="true" role="dialog" aria-label="Accents">
@@ -5080,8 +5094,37 @@ html[data-bg] .mind-card h3 { color: #fff; }
       { title: "Honesty note", text: "Astrology is a symbolic tradition, not a science. Use this as a mirror and a planning lens, not a paycheck guarantee. Jupiter and Sun-in-Taurus money claims have little firsthand support; they come from astrology sites and chart logic." }
     ] }
   ];
-  let mindTab = "in", mindDraft = null;
-  try { mindTab = localStorage.getItem("slate.mindtab") || "in"; } catch (e) {}
+  const MIND_IC = {
+    check: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>',
+    clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.4-.8-1.3-1.2-2.5-1.2-1.5 0-2.5.7-2.5 1.8 0 2.6 5 1.2 5 3.8 0 1.1-1 1.9-2.5 1.9-1.2 0-2.2-.5-2.6-1.4M12 6.5V8m0 8v1.5"/></svg>',
+    stop: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',
+    list: '<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="2.6"/></svg>',
+    repeat: '<svg viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3m3 3l-3 3"/><path d="M20 13v2a3 3 0 0 1-3 3H5l3 3m-3-3l3-3"/></svg>',
+    hourglass: '<svg viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></svg>'
+  };
+  const MIND_TOPICS = [
+    { id: "money", sec: 0, ic: "coin", label: "Money", val: "Pluto · 2nd house" },
+    { id: "avoid", sec: 1, ic: "stop", label: "Avoid", val: "6 warnings" },
+    { id: "lanes", sec: 2, ic: "list", label: "Work lanes, ranked", val: "Brand designer first" },
+    { id: "keep", sec: 3, ic: "repeat", label: "Keep up with", val: "6 needs" },
+    { id: "timing", sec: 4, ic: "hourglass", label: "Timing", val: "Late bloomer" }
+  ];
+  const V = "\uFE0E";
+  const MIND_PLACES = [
+    { id: "p-asc", glyph: "ASC", name: "Rising", val: "Scorpio · 15°", where: "Scorpio rising · 15° · 1st house", keys: ["Scorpio rising", "on your rising", "on rising", "your rising"], line: "Private, intense, guarded. Jupiter sits on it, which softens that and helps people trust you faster than a typical Scorpio rising." },
+    { id: "p-mc", glyph: "MC", name: "Midheaven", val: "Leo · 24°", where: "Leo Midheaven · 24° · 10th house", keys: ["Midheaven"], line: "Career through being known for the work. You cannot hide in the back, but your life can stay private. It is opposite your Moon: public work needs a private base." },
+    { id: "p-nn", glyph: "\u260A" + V, name: "North Node", val: "Aries · 6th house", where: "Aries North Node · 2° · 6th house", keys: ["North Node"], line: "Your growth comes through daily work, routine, health and service, done independently. It does not care about your dream job title, it cares whether your Tuesday looks like your Monday." },
+    { id: "p-sun", glyph: "\u2609" + V, name: "Sun", val: "Taurus · 7th house", where: "Sun in Taurus · 28° · 7th house · conjunct Mercury", keys: ["Sun in Taurus"], line: "Identity tied to clients and partners. With Mercury, your words are part of the product: pitches, captions, teaching. It rules your Midheaven, so it steers your career." },
+    { id: "p-moon", glyph: "\u263D" + V, name: "Moon", val: "Aquarius · 4th house", where: "Moon in Aquarius · 24° · 4th house", keys: ["Moon in Aquarius"], line: "Home, privacy and emotional safety pull against public visibility. You need a private base nobody sees, plus a community or cause that feels like your people." },
+    { id: "p-venus", glyph: "\u2640" + V, name: "Venus", val: "Aries · 6th house", where: "Venus in Aries · 19° · 6th house", keys: ["Venus"], line: "You make money by selling beauty through fast, direct, independent daily work. Venus squares Mars, so watch impulse spending and work frustration." },
+    { id: "p-mars", glyph: "\u2642" + V, name: "Mars", val: "Cancer · 9th house", where: "Mars in Cancer · 21° · 9th house", keys: ["Mars in Cancer", "Mars in the 9th"], line: "Drive toward learning, travel and going somewhere bigger. Motivation comes in waves tied to mood and home." },
+    { id: "p-jup", glyph: "\u2643" + V, name: "Jupiter", val: "Scorpio · 1st house", where: "Jupiter in Scorpio · 12° · 1st house", keys: ["Jupiter"], line: "A multiplier on whatever you present. It rules your income and creativity houses, so give it something public to multiply." },
+    { id: "p-sat", glyph: "\u2644" + V, name: "Saturn", val: "Leo · 10th house", where: "Saturn in Leo · 6° · 10th house", keys: ["Saturn"], line: "Late bloomer on purpose. You want to be seen for your work, and life makes you earn it slowly, then it lasts. It trines your North Node, so every routine day is a deposit." },
+    { id: "p-nep", glyph: "\u2646" + V, name: "Neptune", val: "Aquarius · 4th house", where: "Neptune in Aquarius · 19° · 4th house", keys: ["Neptune"], line: "It squares your rising: people may misread you. Keep boundaries and your message clear." },
+    { id: "p-plu", glyph: "\u2647" + V, name: "Pluto", val: "Sagittarius · 2nd house", where: "Pluto in Sagittarius · 26° · 2nd house", keys: ["Pluto"], line: "Money is a power and control thing for you, and it goes through big chapters. Keep it private, save in secret, earn through freedom and reach, not a cage." }
+  ];
+  let mindView = "home", mindDraft = null;
   function mindData() {
     if (!store.__mind || typeof store.__mind !== "object") {
       store.__mind = { freq: "daily", habits: MIND_START.map((h, i) => ({ id: "h" + (i + 1), g: h[0], t: h[1] })), log: {} };
@@ -5097,9 +5140,19 @@ html[data-bg] .mind-card h3 { color: #fff; }
   const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function renderMind() {
     const m = mindData(), body = $("mindBody"), key = keyOf(new Date());
-    $("mindTabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === mindTab)));
     body.textContent = "";
-    if (mindTab === "in") {
+    const topic = MIND_TOPICS.find(t => t.id === mindView), place = MIND_PLACES.find(t => t.id === mindView);
+    $("mindTitle").textContent = mindView === "home" ? "Emotional, mental & future check-in" : mindView === "in" ? "Check in" : mindView === "history" ? "History" : topic ? topic.label : place ? place.name : "";
+    $("mindBack").textContent = mindView === "home" ? "‹ Home" : "‹ Check-in";
+    $("mindPage").scrollTop = 0;
+    if (mindView === "home") {
+      const due = mindDue(), days = mindDays(), tile = (id, ic, label, val, cls) => { const b = mkEl("button", "mind-tile" + (cls ? " " + cls : "")); b.type = "button"; const i = mkEl("span", "mt-ic"); if (ic.startsWith("<")) i.innerHTML = ic; else i.textContent = ic; b.appendChild(i); b.appendChild(mkEl("span", "mt-l", label)); if (val) b.appendChild(mkEl("span", "mt-v", val)); b.addEventListener("click", () => { mindView = id; renderMind(); }); return b; };
+      const grid = (title, tiles) => { body.appendChild(mkEl("div", "mind-sec", title)); const g = mkEl("div", "mind-grid"); tiles.forEach(t => g.appendChild(t)); body.appendChild(g); };
+      const nHist = Object.keys(m.log).length;
+      grid("Report in", [tile("in", MIND_IC.check, "Check in", due ? "Due" : "Done", due ? "due" : ""), tile("history", MIND_IC.clock, "History", nHist ? nHist + (nHist === 1 ? " check-in" : " check-ins") : "None yet")]);
+      grid("My guide", MIND_TOPICS.map(t => tile(t.id, MIND_IC[t.ic], t.label, t.val)));
+      grid("My placements", MIND_PLACES.map(t => tile(t.id, t.glyph, t.name, t.val)));
+    } else if (mindView === "in") {
       if (!mindDraft || mindDraft.key !== key) { const e = m.log[key]; mindDraft = { key, mood: e ? e.mood : 0, emo: e ? e.emo || "" : "", mind: e ? e.mind || "" : "", future: e ? e.future || "" : "", done: e ? (e.done || []).slice() : [] }; }
       const d = mindDraft, days = mindDays();
       const top = mkEl("div", "mind-card"), fr = mkEl("div", "mind-freq");
@@ -5136,16 +5189,22 @@ html[data-bg] .mind-card h3 { color: #fff; }
       const sv = mkEl("button", "mind-btn", m.log[key] ? "Update today's check-in" : "Check in"); sv.type = "button";
       sv.addEventListener("click", () => { m.log[key] = { mood: d.mood, emo: d.emo.trim(), mind: d.mind.trim(), future: d.future.trim(), done: d.done.slice(), at: Date.now() }; save(); mindDot(); notify("Checked in"); renderMind(); });
       body.appendChild(sv);
-    } else if (mindTab === "remember") {
-      MIND_NOTES.forEach(sec => { const c = mkEl("div", "mind-card"); c.appendChild(mkEl("h3", "", sec.h));
-        sec.items.forEach(it => { const blk = mkEl("div", "mind-note");
-          if (it.chip) blk.appendChild(mkEl("span", "mind-chip", it.chip));
-          if (it.title) blk.appendChild(mkEl("b", "mn-title", it.title));
-          if (it.text) blk.appendChild(mkEl("p", "mn-text", it.text));
-          [["said", "Research said"], ["keep", "Keep up"]].forEach(([k, l]) => { if (it[k]) { const p = mkEl("p", "mn-" + k); p.appendChild(mkEl("em", "", l + " ")); p.appendChild(document.createTextNode(it[k])); blk.appendChild(p); } });
-          c.appendChild(blk); });
-        body.appendChild(c); });
-    } else {
+    } else if (topic || place) {
+      const card = (it, sec) => { const c = mkEl("div", "mind-card"), blk = mkEl("div", "mind-note");
+        if (sec) c.appendChild(mkEl("div", "mc-sec", sec));
+        if (it.chip) blk.appendChild(mkEl("span", "mind-chip", it.chip));
+        if (it.title) blk.appendChild(mkEl("b", "mn-title", it.title));
+        if (it.text) blk.appendChild(mkEl("p", "mn-text", it.text));
+        [["said", "Research said"], ["keep", "Keep up"]].forEach(([k, l]) => { if (it[k]) { const p = mkEl("p", "mn-" + k); p.appendChild(mkEl("em", "", l + " ")); p.appendChild(document.createTextNode(it[k])); blk.appendChild(p); } });
+        c.appendChild(blk); return c; };
+      const g = mkEl("div", "mind-cards");
+      if (topic) MIND_NOTES[topic.sec].items.forEach(it => g.appendChild(card(it)));
+      else {
+        g.appendChild(card({ chip: place.where, title: place.name, text: place.line }));
+        MIND_NOTES.forEach(sec => sec.items.forEach(it => { if (it.chip && place.keys.some(k => it.chip.includes(k))) g.appendChild(card(it, sec.h.split(",")[0])); }));
+      }
+      body.appendChild(g);
+    } else if (mindView === "history") {
       const ks = Object.keys(m.log).sort().reverse();
       if (!ks.length) { const c = mkEl("div", "mind-card"); c.appendChild(mkEl("p", "", "Nothing here yet. Your check-ins will show up in this list.")); body.appendChild(c); }
       else { const c = mkEl("div", "mind-card"); ks.forEach(k => { const e = m.log[k], h = mkEl("div", "mind-hist"), dt = new Date(k + "T12:00"); h.appendChild(mkEl("b", "", `${DAYS[dt.getDay()]} · ${MONTHS[dt.getMonth()]} ${dt.getDate()}`));
@@ -5153,11 +5212,10 @@ html[data-bg] .mind-card h3 { color: #fff; }
         [["Emotional", e.emo], ["Mental", e.mind], ["Future", e.future]].forEach(([l, t]) => { if (t) h.appendChild(mkEl("p", "mh-txt", l + ": " + t)); }); c.appendChild(h); }); body.appendChild(c); }
     }
   }
-  function openMind() { $("mindPage").scrollTop = 0; renderMind(); $("mindPage").classList.add("open"); $("mindPage").setAttribute("aria-hidden", "false"); $("mindBtn").classList.add("on"); }
+  function openMind() { mindView = "home"; renderMind(); $("mindPage").classList.add("open"); $("mindPage").setAttribute("aria-hidden", "false"); $("mindBtn").classList.add("on"); }
   function closeMind() { $("mindPage").classList.remove("open"); $("mindPage").setAttribute("aria-hidden", "true"); $("mindBtn").classList.remove("on"); }
   $("mindBtn").addEventListener("click", () => $("mindPage").classList.contains("open") ? closeMind() : openMind());
-  $("mindBack").addEventListener("click", closeMind);
-  $("mindTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; mindTab = b.dataset.tab; try { localStorage.setItem("slate.mindtab", mindTab); } catch (er) {} renderMind(); });
+  $("mindBack").addEventListener("click", () => { if (mindView === "home") closeMind(); else { mindView = "home"; renderMind(); } });
   $("mindPage").addEventListener("scroll", () => $("mindPage").classList.toggle("scrolled", $("mindPage").scrollTop > 6), { passive: true });
   mindDot();
   // Month calendar: show or hide the Work schedule, and add to it
