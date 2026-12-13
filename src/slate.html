@@ -885,6 +885,8 @@ button.stat.is-today span:first-child::after { content: " · Today"; color: var(
 #mindPage .ip-head h2 { font-size: clamp(26px, 4.2vw, 52px); line-height: 1.08; flex: 1 1 100%; }
 #mindBtn.due::after { content: ""; position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: #ff9f0a; }
 #mindBtn { position: relative; }
+.icon-btn svg.glyph { fill: var(--ink); stroke: none; }
+.icon-btn.on svg.glyph { fill: var(--on-ink); stroke: none; }
 .mind-body { display: flex; flex-direction: column; gap: 18px; padding-bottom: 40px; max-width: 760px; }
 .mind-card { background: var(--card); border-radius: 28px; padding: 20px 22px; }
 .mind-card h3 { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -909,6 +911,12 @@ html[data-bg] .mind-card h3 { color: #fff; }
 .mind-add { display: flex; gap: 8px; margin-top: 12px; }
 .mind-add input { flex: 1; min-width: 0; border: 0; border-radius: 999px; padding: 12px 16px; background: rgba(127,127,127,.14); color: inherit; font: inherit; font-size: 16px; }
 .mind-btn { border: 0; border-radius: 999px; padding: 13px 24px; background: var(--ink); color: var(--on-ink); font: inherit; font-size: 16px; cursor: pointer; align-self: flex-start; }
+.mind-note { padding: 14px 0 16px; border-top: 1px solid rgba(127,127,127,.2); }
+.mind-card h3 + .mind-note { border-top: 0; padding-top: 4px; }
+.mind-chip { display: inline-block; font-size: 12px; letter-spacing: .04em; padding: 5px 11px; border-radius: 999px; background: rgba(127,127,127,.16); margin-bottom: 8px; }
+.mn-title { display: block; font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.mind-note p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; opacity: .88; }
+.mind-note p em { font-style: normal; font-weight: 600; opacity: .6; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-right: 4px; }
 .mind-ul { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.5; opacity: .85; }
 .mind-ul li { margin: 3px 0; }
 .mind-hist { padding: 14px 2px; border-bottom: 1px solid rgba(127,127,127,.2); }
@@ -1058,7 +1066,7 @@ html[data-bg] .mind-card h3 { color: #fff; }
         <svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5"/><path d="M6 9v10.5h4.5v-5.5h3v5.5H18V9"/></svg>
       </button>
       <button class="icon-btn" id="mindBtn" aria-label="Emotional, mental and future check-in" aria-pressed="false">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="5.2" r="2.1"/><path d="M12 7.8v4.4"/><path d="M9.2 10.6c1-.5 1.8-.8 2.8-.8s1.8.3 2.8.8"/><path d="M8.3 12.2c-.9 1.2-1.8 2.4-3.3 3.1M15.7 12.2c.9 1.2 1.8 2.4 3.3 3.1"/><path d="M4 18.6c2.7-2.9 5.3-3.7 8-3.7s5.3.8 8 3.7"/><path d="M7.5 18.6c1.3-.9 2.9-1.4 4.5-1.4s3.2.5 4.5 1.4"/></svg>
+        <svg viewBox="0 0 24 24" class="glyph"><path fill-rule="evenodd" d="M3.48 16.30L3.48 16.90L3.70 17.29L4.08 17.56L4.68 17.62L6.38 16.79L8.47 15.48L8.79 15.10L8.90 15.42L9.07 17.40L8.96 17.51L5.12 18.44L4.79 18.60L4.41 18.93L4.25 19.21L4.14 19.70L4.25 20.25L4.36 20.47L4.68 20.79L5.01 20.96L7.97 21.45L12.03 22.00L12.58 21.95L12.79 21.84L13.18 21.45L13.34 21.07L13.34 20.47L13.07 19.92L12.74 19.64L12.47 19.53L9.67 19.15L9.62 19.10L9.67 19.04L10.49 18.82L10.88 18.82L12.63 19.10L13.07 19.32L13.56 19.81L13.84 20.58L13.78 21.23L13.51 21.84L15.04 21.56L16.52 21.40L18.88 20.96L19.48 20.63L19.81 20.19L19.92 19.86L19.92 19.26L19.81 18.99L19.42 18.60L15.04 17.56L14.93 17.45L15.10 15.32L15.21 15.10L15.59 15.53L16.85 16.36L18.22 17.12L19.32 17.62L19.70 17.62L20.08 17.45L20.41 17.12L20.52 16.85L20.52 16.30L20.36 15.97L20.14 15.75L17.78 14.44L16.68 13.73L15.81 9.73L15.53 8.85L15.26 8.58L14.93 8.41L13.29 8.14L10.71 8.14L9.51 8.30L8.79 8.52L8.47 8.85L8.30 9.23L7.26 13.73L6.71 14.16L5.40 14.99L3.86 15.75L3.64 15.97ZM10.93 9.34L11.26 9.29L11.53 9.34L11.97 9.67L12.47 9.34L12.68 9.29L13.07 9.34L13.45 9.56L13.78 10.00L13.84 10.71L13.62 11.15L13.07 11.75L12.08 12.47L11.81 12.41L11.04 11.86L10.55 11.37L10.22 10.88L10.16 10.11L10.33 9.78L10.60 9.51ZM11.53 2.05L10.71 2.38L10.05 2.99L9.84 3.32L9.56 4.03L9.51 4.85L9.62 5.34L9.95 6.05L10.33 6.49L10.77 6.82L11.59 7.15L12.85 7.10L13.62 6.71L14.27 6.05L14.66 5.12L14.71 4.68L14.66 4.03L14.44 3.42L14.16 2.99L13.40 2.33L12.90 2.11L12.41 2.00Z"/></svg>
       </button>
       <button class="icon-btn" id="workBtn" aria-label="Work" aria-pressed="false">
         <svg viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 13h17"/><path d="M10.5 13v1.5h3V13"/></svg>
@@ -5032,11 +5040,45 @@ html[data-bg] .mind-card h3 { color: #fff; }
     ["Patience", "Slow and secret is my winning formula. Do not quit during the quiet stretch"],
     ["Patience", "Do not hide until it is perfect"]
   ];
+  // Remember: each card is a topic; each item names the placement behind it, what it means, what the research said, and what to do or avoid
   const MIND_NOTES = [
-    ["My chart in short", ["Scorpio rising, Leo Midheaven (10th house), Aries North Node (6th house)", "Sun in Taurus (7th), Moon in Aquarius (4th), Venus in Aries (6th), Mars in Cancer (9th)", "Jupiter in Scorpio on the rising (rules income and creativity), Saturn in Leo (10th), Pluto in Sagittarius (2nd) trine Midheaven", "My chart pays through routine, mastery and visible work"]],
-    ["Work lanes, ranked", ["Brand and packaging designer under my own studio name: beauty and drink brands, client by client", "Content creator where I am the face, teaching and showing the work", "Clothing brand founder (slow build, not fast money)", "Brand strategist, creative director or curator", "Teacher, coach or mentor later, teaching what I know", "Reselling and flipping undervalued goods as a side stream", "Health, fitness, nursing or service work as a parallel lane or second act"]],
-    ["Expect", ["Money in chapters: tight, rebuild, stronger. Not a straight line", "Recognition that comes late and lasts"]],
-    ["Avoid as the main plan", ["Anonymous back-office work and cage jobs", "Gambling or fast-money schemes", "Hiding until perfect", "Quitting during the quiet stretch"]]
+    { h: "Money, based on these placements", items: [
+      { chip: "Pluto in Sagittarius · 26° · 2nd house", title: "Your money comes in chapters", text: "Tight, then rebuild, then stronger. It is not a straight line. Money feels like power and self-worth to you, and it stays safer when it is private.", said: "Tumblr: secret savings grow, swings between penny-pinching and spending, big sums possible but not steady salary energy. Reddit: grew up in deep poverty, built an online business, now wealthy and secretive. TikTok: all-or-nothing finances, rebuilding after loss.", keep: "When money comes in, move savings out of reach first, then spend what is left. Keep your worth separate from your bank balance in tight months." },
+      { chip: "Jupiter in Scorpio · 12° · 1st house, on your rising · rules your 2nd and 5th", title: "Income through your presence and creativity", text: "Jupiter multiplies whatever you show. It rules your income house and your creativity house, so money is read as coming through your knowledge, teaching and creative work.", said: "Reddit: a Scorpio rising with Jupiter on the ascendant calls herself jovial and generous. TikTok: abundance through being seen. Minority view: Jupiter also expands guardedness if you hide.", keep: "Give it something public to multiply: portfolio, studio name, your face on the brand." },
+      { chip: "Venus in Aries · 19° · 6th house", title: "You earn by selling beauty through daily work", text: "Fast, direct, independent work you run your own way. Earning is the strong side. Keeping is the weak side.", said: "Tumblr: Venus in the 6th can sell beauty. Reddit: people with it rarely struggle to get hired, likability opens doors, but they must love the work or it crushes them. One reported an unstable work history.", keep: "Do beautiful work fast and on your terms, then use the Pluto rules to keep what you earn." },
+      { chip: "Saturn in Leo · 6° · 10th house", title: "Late bloomer money", text: "Recognition and money build slowly, then last. Nobody's majority report said fast fame.", said: "Tumblr, several blogs: success later in life, nothing handed over, and it lasts. Reddit: one person's dream job arrived near the Saturn return (about 29 to 30). Minority view: a few early-fame cases, who still stressed longevity.", keep: "Do not quit during the quiet stretch." },
+      { chip: "Sun in Taurus · 28° · 7th house · conjunct Mercury", title: "Money through clients and your words", text: "Your Sun rules your Leo Midheaven, so career runs through clients, one-on-one work, pitching and teaching. Taurus adds beauty, food, luxury and results you can bank.", said: "Little firsthand support on Reddit or Tumblr for this one; it comes from astrology sites and chart logic.", keep: "Grow through people without losing yourself in them." }
+    ] },
+    { h: "Avoid, based on these placements", items: [
+      { chip: "Scorpio rising · 15° + Leo Midheaven · 24° · 10th house", title: "Anonymous back-office work", text: "You want privacy but your career point wants to be known. Hiding in the back is the mismatch. The fix is not becoming an extrovert: let the work carry your name and keep your life private.", said: "Instagram astrologers: Scorpio risings feel unfulfilled when they hide. Reddit firsthand: many are not spotlight people and just want to be left alone to make money." },
+      { chip: "Saturn in Leo · 10th house", title: "Hiding until it is perfect, and quitting in the quiet part", text: "When nobody notices your work yet, that sting is Saturn in Leo. Fear of being judged makes people hide work, wait for perfect, or compare themselves to people who started earlier.", said: "TikTok: the heavy crown, built to last, hardest right before succeeding." },
+      { chip: "Pluto in Sagittarius · 2nd house", title: "Cage jobs, gambling, fast-money schemes, announcing money", text: "A job with no freedom makes you miserable even if it pays. Pluto in the 2nd punishes speculation. Money everyone knows about gets drained by requests and pressure to spend.", said: "Tumblr and TikTok: control your money or it drains; secrecy and control." },
+      { chip: "Venus in Aries · 6th house, square Mars in Cancer · 21° · 9th house", title: "Impulse spending and turning work frustration into conflict", text: "Desire and drive clash. Quick money, quick spending, treating yourself or everybody else right after getting paid. Boredom also kills your motivation.", said: "TikTok: quick money, quick spending, boredom kills motivation. A minority view says Venus in Aries can attract difficult coworkers." },
+      { chip: "Aries North Node · 2° · 6th house, South Node in Libra · 12th house", title: "People-pleasing, over-accommodating, escapism", text: "Retreating or dissolving into helping everybody else is the old pattern. Your growth is independent, self-led daily work.", said: "Reddit lesson threads: structure, showing up daily, health habits, quitting escapism. Several said work became central only after a health crisis forced a routine." },
+      { chip: "Neptune in Aquarius · 19° · 4th house, square your rising", title: "Being misread", text: "People may misread you. Keep boundaries and your message clear." }
+    ] },
+    { h: "Work lanes, ranked by the research", items: [
+      { chip: "1 · Sun in Taurus 7th, Venus in Aries 6th, Jupiter on rising", title: "Brand and packaging designer under your own studio name", text: "Client-facing, especially beauty and drink brands. The strongest signal in the chart.", said: "Tumblr: Venus in the 6th can sell beauty. Reddit: a Saturn in Leo 10th poster is drawn to art and aesthetics; a Venus in Aries 6th person works in real estate beautifying spaces; others reported artist, freelance illustrator and landscape architect work; a Leo Midheaven person runs a print-on-demand art side income." },
+      { chip: "2 · Leo Midheaven, Mercury conjunct Sun, Jupiter on rising", title: "Content creator, you as the face", text: "Teach and show the work. You already have about 11,000 TikTok followers.", said: "TikTok: abundance through being seen. Reddit firsthand correction: Leo Midheaven for a Scorpio rising usually means being known for the work while your life stays private, not fame.", keep: "Portfolio public, face on the brand, life private." },
+      { chip: "3 · Leo Midheaven, Saturn in the 10th", title: "Clothing brand founder", text: "Fashion with your name on the label. This is the slow build, not the fast money.", said: "Leo Midheaven lists named fashion and running your own brand; Saturn 10th reports said longevity over speed." },
+      { chip: "4 · Scorpio rising + Leo Midheaven", title: "Brand strategist, creative director or curator", text: "For other brands or your own.", said: "TikTok and Instagram career lists for this combo named brand strategist, creative director, artist, photographer, coach and motivational speaker. Reddit commenters with your combo reported brand creative director as a real job. TikTok comments: brand creative director, film photographer and model with a yoga business." },
+      { chip: "5 · Leo Midheaven, Jupiter ruling income and creativity, Sagittarius 2nd house", title: "Teacher, coach or mentor, later", text: "Teach what you know: design, branding, content, fitness.", said: "Leo Midheaven lists everywhere named teaching and coaching. Reddit, Leo Midheaven thread: teacher and speech-language pathologist. TikTok comments: elementary teacher, personal trainer." },
+      { chip: "6 · Pluto in the 2nd house", title: "Reselling and flipping undervalued goods", text: "Side stream. Seeing value where others see junk and turning raw skill or finds into income." },
+      { chip: "7 · Aries North Node 6th house, Mars in Cancer 9th house", title: "Health, fitness, nursing or service work", text: "A parallel lane or second act, not the main money engine.", said: "Reddit: home-health and oncology nurse (Scorpio rising, Leo Midheaven); a massage therapist with Aries North Node in the 6th who wants her own place and odd hours. TikTok comments: a nurse who wanted aesthetics. Mars in the 9th fits travel nursing symbolically." }
+    ] },
+    { h: "What to keep up with, to succeed with these placements", items: [
+      { chip: "Aries North Node · 6th house · Saturn trines it", title: "A daily routine you lead yourself", text: "Work block, workout, meals, sleep. Your North Node, Venus and Saturn all pay through routine. Your Tuesday should look like your Monday.", keep: "Take care of your body like it is part of the job: movement you like, food structure, sleep protected before early shifts." },
+      { chip: "Saturn in Leo · 10th house", title: "Practice the skill daily and post the work", text: "Saturn pays mastery. Post before it is perfect: visible work, private life.", keep: "Design reps, portfolio pieces, client outreach." },
+      { chip: "Jupiter on your rising", title: "Give it something public", text: "Portfolio, studio name, face on the brand, teaching content." },
+      { chip: "Moon in Aquarius · 24° · 4th house, opposite your Midheaven", title: "A private base nobody sees", text: "Home and privacy pull against public work. You need a private place to recharge, and an Aquarius Moon needs community and a cause that feels like your people.", keep: "Protect home and sleep like career infrastructure." },
+      { chip: "Mars in Cancer · 9th house", title: "Learning and movement are fuel", text: "Drive comes toward studying, travel and going somewhere bigger. Motivation comes in waves tied to mood and home.", keep: "Build study and travel goals into the plan instead of saving them as a reward." },
+      { chip: "Aries North Node · direct voice", title: "Say the direct thing, kindly", text: "Assert yourself, run your own day, take initiative, lead. Do not people-please through work or partnerships." }
+    ] },
+    { h: "Timing, and one line to remember", items: [
+      { chip: "Saturn in the 10th + Pluto in the 2nd", title: "A late-bloomer money chart", text: "Recognition and money build later and last longer. The Saturn return (about 29 to 30) is a commonly reported turning point.", keep: "Slow and secret is the winning formula, even when it does not feel like it." },
+      { title: "In one sentence", text: "A private person who becomes known for skilled, beautiful, useful work under her own name, built slowly through daily routine, with money that starts tight, rebuilds through her own craft or business, and gets protected privately." },
+      { title: "Honesty note", text: "Astrology is a symbolic tradition, not a science. Use this as a mirror and a planning lens, not a paycheck guarantee. Jupiter and Sun-in-Taurus money claims have little firsthand support; they come from astrology sites and chart logic." }
+    ] }
   ];
   let mindTab = "in", mindDraft = null;
   try { mindTab = localStorage.getItem("slate.mindtab") || "in"; } catch (e) {}
@@ -5095,7 +5137,14 @@ html[data-bg] .mind-card h3 { color: #fff; }
       sv.addEventListener("click", () => { m.log[key] = { mood: d.mood, emo: d.emo.trim(), mind: d.mind.trim(), future: d.future.trim(), done: d.done.slice(), at: Date.now() }; save(); mindDot(); notify("Checked in"); renderMind(); });
       body.appendChild(sv);
     } else if (mindTab === "remember") {
-      MIND_NOTES.forEach(([h, items]) => { const c = mkEl("div", "mind-card"); c.appendChild(mkEl("h3", "", h)); const ul = mkEl("ul", "mind-ul"); items.forEach(t => ul.appendChild(mkEl("li", "", t))); c.appendChild(ul); body.appendChild(c); });
+      MIND_NOTES.forEach(sec => { const c = mkEl("div", "mind-card"); c.appendChild(mkEl("h3", "", sec.h));
+        sec.items.forEach(it => { const blk = mkEl("div", "mind-note");
+          if (it.chip) blk.appendChild(mkEl("span", "mind-chip", it.chip));
+          if (it.title) blk.appendChild(mkEl("b", "mn-title", it.title));
+          if (it.text) blk.appendChild(mkEl("p", "mn-text", it.text));
+          [["said", "Research said"], ["keep", "Keep up"]].forEach(([k, l]) => { if (it[k]) { const p = mkEl("p", "mn-" + k); p.appendChild(mkEl("em", "", l + " ")); p.appendChild(document.createTextNode(it[k])); blk.appendChild(p); } });
+          c.appendChild(blk); });
+        body.appendChild(c); });
     } else {
       const ks = Object.keys(m.log).sort().reverse();
       if (!ks.length) { const c = mkEl("div", "mind-card"); c.appendChild(mkEl("p", "", "Nothing here yet. Your check-ins will show up in this list.")); body.appendChild(c); }
